@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREEN-API Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green: #00d97e;
+      --green-dim: #00a35e;
+      --green-glow: rgba(0, 217, 126, 0.18);
+      --bg: #0a0f0d;
+      --surface: #111a14;
+      --surface2: #162019;
+      --border: #1e3028;
+      --text: #d4ead8;
+      --text-dim: #607a68;
+      --red: #ff4d6d;
+      --yellow: #ffd166;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,217,126,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,217,126,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 48px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px var(--green-glow);
+    }
+
+    .logo-badge svg { width: 26px; height: 26px; fill: #0a0f0d; }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span { color: var(--green); }
+
+    .version-tag {
+      margin-left: auto;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* SECTION */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    section:nth-child(2) { animation-delay: 0.05s; }
+    section:nth-child(3) { animation-delay: 0.10s; }
+    section:nth-child(4) { animation-delay: 0.15s; }
+    section:nth-child(5) { animation-delay: 0.20s; }
+    section:nth-child(6) { animation-delay: 0.25s; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .section-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: var(--green-glow);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .method-badge {
+      margin-left: auto;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    .section-body { padding: 20px; }
+
+    /* CREDENTIALS */
+    .cred-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) { .cred-grid { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--green-dim);
+      box-shadow: 0 0 0 3px var(--green-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .readonly-out {
+      background: #070d09;
+      border-color: #142018;
+      color: #4caf7d;
+      cursor: default;
+      min-height: 110px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    /* FIELDS GRID */
+    .fields-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      letter-spacing: 0.04em;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--green);
+      color: #071009;
+      box-shadow: 0 0 16px rgba(0,217,126,0.35);
+    }
+
+    .btn-primary:hover { box-shadow: 0 0 28px rgba(0,217,126,0.6); }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--green-dim); color: var(--green); }
+
+    /* STATUS INDICATOR */
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      display: inline-block;
+      margin-right: 6px;
+      transition: background 0.3s;
+    }
+
+    .status-dot.ok  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.err { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+    .status-dot.loading {
+      background: var(--yellow);
+      animation: pulse 0.8s infinite;
+    }
+
+    .status-text { font-size: 0.72rem; color: var(--text-dim); }
+
+    /* LOADER SPINNER inline */
+    .spinner {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-left: 8px;
+    }
+
+    .spinner.active { display: inline-block; }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+
+    footer a { color: var(--green-dim); text-decoration: none; }
+    footer a:hover { color: var(--green); }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.122 1.534 5.855L.057 23.5l5.828-1.453A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.852 0-3.587-.5-5.08-1.375l-.36-.215-3.454.862.924-3.373-.236-.38A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+      </svg>
+    </div>
+    <h1>GREEN<span>-API</span> Client</h1>
+    <span class="version-tag">v1.0 · WhatsApp API</span>
+  </header>
+
+  <!-- CREDENTIALS -->
+  <section>
+    <div class="section-header">
+      <span class="section-tag">config</span>
+      <span class="section-title">Параметры подключения</span>
+    </div>
+    <div class="section-body">
+      <div class="cred-grid">
+        <div>
+          <label for="idInstance">idInstance</label>
+          <input id="idInstance" type="text" placeholder="1234567890" autocomplete="off" />
+        </div>
+        <div>
+          <label for="apiToken">ApiTokenInstance</label>
+          <input id="apiToken" type="password" placeholder="••••••••••••••••••••••" autocomplete="off" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET SETTINGS -->
+  <section>
+    <div class="section-header">
+      <span class="section-tag">GET</span>
+      <span class="section-title">getSettings</span>
+      <span class="method-badge">account</span>
+    </div>
+    <div class="section-body">
+      <div class="fields-stack">
+        <div>
+          <label>Ответ</label>
+          <textarea id="out-getSettings" class="readonly-out" readonly placeholder="// здесь появится JSON-ответ..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="callGetSettings()">getSettings</button>
+          <span class="status-dot" id="dot-getSettings"></span>
+          <span class="status-text" id="status-getSettings">ожидание</span>
+          <span class="spinner" id="spin-getSettings"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET STATE INSTANCE -->
+  <section>
+    <div class="section-header">
+      <span class="section-tag">GET</span>
+      <span class="section-title">getStateInstance</span>
+      <span class="method-badge">account</span>
+    </div>
+    <div class="section-body">
+      <div class="fields-stack">
+        <div>
+          <label>Ответ</label>
+          <textarea id="out-getStateInstance" class="readonly-out" readonly placeholder="// здесь появится JSON-ответ..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="callGetStateInstance()">getStateInstance</button>
+          <span class="status-dot" id="dot-getStateInstance"></span>
+          <span class="status-text" id="status-getStateInstance">ожидание</span>
+          <span class="spinner" id="spin-getStateInstance"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEND MESSAGE -->
+  <section>
+    <div class="section-header">
+      <span class="section-tag">POST</span>
+      <span class="section-title">sendMessage</span>
+      <span class="method-badge">sending</span>
+    </div>
+    <div class="section-body">
+      <div class="fields-stack">
+        <div>
+          <label for="sm-chatId">chatId (номер@c.us)</label>
+          <input id="sm-chatId" type="text" placeholder="79991234567@c.us" />
+        </div>
+        <div>
+          <label for="sm-message">Текст сообщения</label>
+          <textarea id="sm-message" placeholder="Привет из GREEN-API! 🚀"></textarea>
+        </div>
+        <div>
+          <label>Ответ</label>
+          <textarea id="out-sendMessage" class="readonly-out" readonly placeholder="// здесь появится JSON-ответ..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="callSendMessage()">sendMessage</button>
+          <span class="status-dot" id="dot-sendMessage"></span>
+          <span class="status-text" id="status-sendMessage">ожидание</span>
+          <span class="spinner" id="spin-sendMessage"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEND FILE BY URL -->
+  <section>
+    <div class="section-header">
+      <span class="section-tag">POST</span>
+      <span class="section-title">sendFileByUrl</span>
+      <span class="method-badge">sending</span>
+    </div>
+    <div class="section-body">
+      <div class="fields-stack">
+        <div class="row2">
+          <div>
+            <label for="sf-chatId">chatId (номер@c.us)</label>
+            <input id="sf-chatId" type="text" placeholder="79991234567@c.us" />
+          </div>
+          <div>
+            <label for="sf-fileName">Имя файла</label>
+            <input id="sf-fileName" type="text" placeholder="image.jpg" />
+          </div>
+        </div>
+        <div>
+          <label for="sf-urlFile">URL файла</label>
+          <input id="sf-urlFile" type="text" placeholder="https://example.com/file.jpg" />
+        </div>
+        <div>
+          <label for="sf-caption">Подпись (необязательно)</label>
+          <input id="sf-caption" type="text" placeholder="Описание файла..." />
+        </div>
+        <div>
+          <label>Ответ</label>
+          <textarea id="out-sendFileByUrl" class="readonly-out" readonly placeholder="// здесь появится JSON-ответ..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="callSendFileByUrl()">sendFileByUrl</button>
+          <span class="status-dot" id="dot-sendFileByUrl"></span>
+          <span class="status-text" id="status-sendFileByUrl">ожидание</span>
+          <span class="spinner" id="spin-sendFileByUrl"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Тестовое задание · DevOps-инженер ·
+    <a href="https://green-api.com" target="_blank">GREEN-API</a>
+  </footer>
+
+</div>
+
+<script>
+  const API_URL = 'https://api.green-api.com';
+
+  function getCreds() {
+    const id    = document.getElementById('idInstance').value.trim();
+    const token = document.getElementById('apiToken').value.trim();
+    if (!id || !token) {
+      alert('Заполните idInstance и ApiTokenInstance');
+      return null;
+    }
+    return { id, token };
+  }
+
+  function setStatus(name, state, msg) {
+    const dot  = document.getElementById(`dot-${name}`);
+    const text = document.getElementById(`status-${name}`);
+    const spin = document.getElementById(`spin-${name}`);
+    dot.className  = `status-dot ${state}`;
+    text.textContent = msg;
+    spin.className = state === 'loading' ? 'spinner active' : 'spinner';
+  }
+
+  function setOutput(name, data) {
+    document.getElementById(`out-${name}`).value =
+      JSON.stringify(data, null, 2);
+  }
+
+  async function apiFetch(method, url, body = null) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const json = await res.json();
+    return { ok: res.ok, status: res.status, data: json };
+  }
+
+  // ─── getSettings ───────────────────────────────
+  async function callGetSettings() {
+    const creds = getCreds(); if (!creds) return;
+    setStatus('getSettings', 'loading', 'запрос...');
+    try {
+      const { ok, status, data } = await apiFetch(
+        'GET',
+        `${API_URL}/waInstance${creds.id}/getSettings/${creds.token}`
+      );
+      setOutput('getSettings', data);
+      setStatus('getSettings', ok ? 'ok' : 'err', ok ? `200 OK` : `${status} Error`);
+    } catch (e) {
+      setOutput('getSettings', { error: e.message });
+      setStatus('getSettings', 'err', 'network error');
+    }
+  }
+
+  // ─── getStateInstance ──────────────────────────
+  async function callGetStateInstance() {
+    const creds = getCreds(); if (!creds) return;
+    setStatus('getStateInstance', 'loading', 'запрос...');
+    try {
+      const { ok, status, data } = await apiFetch(
+        'GET',
+        `${API_URL}/waInstance${creds.id}/getStateInstance/${creds.token}`
+      );
+      setOutput('getStateInstance', data);
+      setStatus('getStateInstance', ok ? 'ok' : 'err', ok ? `200 OK` : `${status} Error`);
+    } catch (e) {
+      setOutput('getStateInstance', { error: e.message });
+      setStatus('getStateInstance', 'err', 'network error');
+    }
+  }
+
+  // ─── sendMessage ───────────────────────────────
+  async function callSendMessage() {
+    const creds = getCreds(); if (!creds) return;
+    const chatId  = document.getElementById('sm-chatId').value.trim();
+    const message = document.getElementById('sm-message').value.trim();
+    if (!chatId || !message) { alert('Заполните chatId и текст сообщения'); return; }
+    setStatus('sendMessage', 'loading', 'отправка...');
+    try {
+      const { ok, status, data } = await apiFetch(
+        'POST',
+        `${API_URL}/waInstance${creds.id}/sendMessage/${creds.token}`,
+        { chatId, message }
+      );
+      setOutput('sendMessage', data);
+      setStatus('sendMessage', ok ? 'ok' : 'err', ok ? `200 OK` : `${status} Error`);
+    } catch (e) {
+      setOutput('sendMessage', { error: e.message });
+      setStatus('sendMessage', 'err', 'network error');
+    }
+  }
+
+  // ─── sendFileByUrl ─────────────────────────────
+  async function callSendFileByUrl() {
+    const creds = getCreds(); if (!creds) return;
+    const chatId   = document.getElementById('sf-chatId').value.trim();
+    const urlFile  = document.getElementById('sf-urlFile').value.trim();
+    const fileName = document.getElementById('sf-fileName').value.trim();
+    const caption  = document.getElementById('sf-caption').value.trim();
+    if (!chatId || !urlFile || !fileName) {
+      alert('Заполните chatId, URL файла и имя файла');
+      return;
+    }
+    setStatus('sendFileByUrl', 'loading', 'отправка...');
+    const body = { chatId, urlFile, fileName };
+    if (caption) body.caption = caption;
+    try {
+      const { ok, status, data } = await apiFetch(
+        'POST',
+        `${API_URL}/waInstance${creds.id}/sendFileByUrl/${creds.token}`,
+        body
+      );
+      setOutput('sendFileByUrl', data);
+      setStatus('sendFileByUrl', ok ? 'ok' : 'err', ok ? `200 OK` : `${status} Error`);
+    } catch (e) {
+      setOutput('sendFileByUrl', { error: e.message });
+      setStatus('sendFileByUrl', 'err', 'network error');
+    }
+  }
+</script>
+</body>
+</html>
